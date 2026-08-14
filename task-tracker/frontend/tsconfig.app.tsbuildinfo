@@ -1,0 +1,1 @@
+{"root":["./src/env.d.ts","./src/main.ts","./src/router.ts","./src/types.ts","./src/lib/api.ts","./src/stores/auth.ts","./src/stores/board.ts","./src/app.vue","./src/components/taskcard.vue","./src/components/taskmodal.vue","./src/views/boardview.vue","./src/views/loginview.vue"],"version":"5.9.3"}
