@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '../lib/api'
-import type { Bucket, Task, TaskInput, TaskStatus } from '../types'
+import type { Bucket, Task, TaskInput, TaskStatus, TimeLog, TimeLogInput } from '../types'
 
 export const useBoardStore = defineStore('board', {
   state: () => ({
@@ -54,11 +54,23 @@ export const useBoardStore = defineStore('board', {
       }
     },
     async addTime(id: string, hours: number) {
+      await this.logTime(id, { hours })
+    },
+    async logTime(id: string, input: TimeLogInput) {
       const updated = await api<Task>(`/tasks/${id}/time-logs`, {
         method: 'POST',
-        body: JSON.stringify({ hours }),
+        body: JSON.stringify(input),
       })
       this.replaceTask(updated)
+      return updated
+    },
+    async fetchTimeLogs(id: string) {
+      return api<TimeLog[]>(`/tasks/${id}/time-logs`)
+    },
+    async deleteTimeLog(taskId: string, logId: string) {
+      const updated = await api<Task>(`/tasks/${taskId}/time-logs/${logId}`, { method: 'DELETE' })
+      this.replaceTask(updated)
+      return updated
     },
     async deleteTask(id: string) {
       await api<void>(`/tasks/${id}`, { method: 'DELETE' })

@@ -177,6 +177,7 @@ function logout() {
                 :task="task"
                 :busy="busyTaskId === task.id"
                 @edit="openEdit"
+                @log-time="openEdit"
                 @delete="removeTask"
                 @time="adjustTime"
                 @status="(item, nextStatus) => moveTask(item, item.bucket_id, nextStatus)"

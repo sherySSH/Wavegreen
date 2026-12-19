@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum as PyEnum
 
-from sqlalchemy import CheckConstraint, Column, DateTime, Enum, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import CheckConstraint, Column, Date, DateTime, Enum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -61,10 +61,18 @@ class Task(Base):
 
 class TimeLog(Base):
     __tablename__ = "time_logs"
+    __table_args__ = (
+        CheckConstraint("hours <> 0", name="ck_time_logs_hours_nonzero"),
+        Index("ix_time_logs_task_work_date", "task_id", "work_date"),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     task_id = Column(UUID(as_uuid=True), ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     hours = Column(Integer, nullable=False)  # Can be negative for correction, but task.hours_spent >= 0
+    work_date = Column(Date, default=date.today, nullable=False)
+    note = Column(String(500), nullable=True)
     logged_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     task = relationship("Task", back_populates="time_logs")
+    user = relationship("User")

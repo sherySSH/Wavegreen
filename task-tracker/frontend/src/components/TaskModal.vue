@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue'
+import TimeLogPanel from './TimeLogPanel.vue'
 import type { Bucket, Task, TaskInput, TaskStatus } from '../types'
 import { statuses } from '../types'
 
@@ -85,6 +86,8 @@ function submit() {
         Time Taken <span class="label-hint">integer hours</span>
         <input v-model.number="form.hours_spent" type="number" min="0" step="1" />
       </label>
+
+      <TimeLogPanel v-if="task" :task="task" />
 
       <div class="modal__footer">
         <button type="button" class="button secondary" @click="emit('close')">Cancel</button>

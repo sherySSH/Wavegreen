@@ -5,6 +5,7 @@ import { statuses } from '../types'
 const props = defineProps<{ task: Task; busy?: boolean }>()
 const emit = defineEmits<{
   edit: [task: Task]
+  logTime: [task: Task]
   delete: [task: Task]
   time: [task: Task, amount: number]
   status: [task: Task, status: TaskStatus]
@@ -58,6 +59,7 @@ function startDrag(event: DragEvent) {
     </div>
     <div class="task-card__actions">
       <button type="button" class="text-button" @click="emit('edit', task)">Edit</button>
+      <button type="button" class="text-button" @click="emit('logTime', task)">Log time</button>
       <button type="button" class="text-button danger" @click="emit('delete', task)">Delete</button>
     </div>
   </article>

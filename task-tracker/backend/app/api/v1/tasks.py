@@ -106,3 +106,19 @@ def read_time_logs(
     if task_service.get_task(db, task_id, current_user.id) is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return time_log_service.get_time_logs_by_task(db, task_id, current_user.id)
+
+
+@router.delete("/{task_id}/time-logs/{log_id}", response_model=Task)
+def delete_time_log(
+    task_id: uuid.UUID,
+    log_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    try:
+        task = time_log_service.delete_time_log(db, task_id, log_id, current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if task is None:
+        raise HTTPException(status_code=404, detail="Time log not found")
+    return task
