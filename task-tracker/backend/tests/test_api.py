@@ -35,8 +35,8 @@ def test_complete_task_workflow():
         buckets = client.get("/api/v1/buckets", headers=headers)
         assert buckets.status_code == 200
         assert [bucket["name"] for bucket in buckets.json()] == [
-            "Root Cause Analysis",
-            "Investigations",
+            "Product Support",
+            "Design & Analysis",
             "Feature Development",
             "Customer Ops",
         ]
@@ -95,6 +95,63 @@ def test_complete_task_workflow():
         )
         assert logs.status_code == 200
         assert sorted(log["hours"] for log in logs.json()) == [-1, 1, 2]
+        assert all(log["user_id"] == task["user_id"] for log in logs.json())
+
+        detailed = client.post(
+            f"/api/v1/tasks/{task['id']}/time-logs",
+            headers=headers,
+            json={"hours": 4, "work_date": "2026-01-05", "note": "  Reviewed traces  "},
+        )
+        assert detailed.status_code == 200
+        assert detailed.json()["hours_spent"] == 6
+
+        future = client.post(
+            f"/api/v1/tasks/{task['id']}/time-logs",
+            headers=headers,
+            json={"hours": 1, "work_date": "2999-01-01"},
+        )
+        assert future.status_code == 422
+
+        too_many = client.post(
+            f"/api/v1/tasks/{task['id']}/time-logs",
+            headers=headers,
+            json={"hours": 25},
+        )
+        assert too_many.status_code == 422
+
+        logs = client.get(
+            f"/api/v1/tasks/{task['id']}/time-logs", headers=headers
+        ).json()
+        entry = next(log for log in logs if log["hours"] == 4)
+        assert entry["work_date"] == "2026-01-05"
+        assert entry["note"] == "Reviewed traces"
+
+        removed = client.delete(
+            f"/api/v1/tasks/{task['id']}/time-logs/{entry['id']}", headers=headers
+        )
+        assert removed.status_code == 200
+        assert removed.json()["hours_spent"] == 2
+
+        missing = client.delete(
+            f"/api/v1/tasks/{task['id']}/time-logs/{entry['id']}", headers=headers
+        )
+        assert missing.status_code == 404
+
+        # Removing a correction adds its hours back.
+        correction = next(log for log in logs if log["hours"] == -1)
+        assert client.delete(
+            f"/api/v1/tasks/{task['id']}/time-logs/{correction['id']}", headers=headers
+        ).json()["hours_spent"] == 3
+
+        # Zero the total, then removing a positive entry would go negative.
+        assert client.post(
+            f"/api/v1/tasks/{task['id']}/time-logs", headers=headers, json={"hours": -3}
+        ).json()["hours_spent"] == 0
+        positive = next(log for log in logs if log["hours"] == 2)
+        blocked = client.delete(
+            f"/api/v1/tasks/{task['id']}/time-logs/{positive['id']}", headers=headers
+        )
+        assert blocked.status_code == 400
 
         task_list = client.get("/api/v1/tasks", headers=headers)
         assert task_list.status_code == 200

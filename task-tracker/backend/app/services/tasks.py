@@ -30,7 +30,7 @@ def create_task(db: Session, task_in: TaskCreate, user_id: uuid.UUID):
     task = models.Task(**task_in.model_dump(), user_id=user_id)
     db.add(task)
     if task.hours_spent:
-        db.add(models.TimeLog(task=task, hours=task.hours_spent))
+        db.add(models.TimeLog(task=task, user_id=user_id, hours=task.hours_spent))
     db.commit()
     db.refresh(task)
     return task

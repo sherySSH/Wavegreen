@@ -94,7 +94,7 @@ def seed_demo() -> None:
                     hours_spent=hours,
                 )
                 if hours:
-                    task.time_logs.append(models.TimeLog(hours=hours))
+                    task.time_logs.append(models.TimeLog(hours=hours, user=user))
                 db.add(task)
 
         db.commit()
